@@ -1490,8 +1490,17 @@ function apply_playerbots_db
     BOT_EXP_PREFIX="wotlk";
   fi
   
+  # PLAYERBOTS_SQL_PATH (environment) points at the playerbots sql folder when the module
+  # lives outside the core's source tree; by default it is the core's src/modules/PlayerBots/sql.
+  local BOTS_SQL="${PLAYERBOTS_SQL_PATH:-${CORE_PATH}/src/modules/PlayerBots/sql}"
+  if [ ! -d "${BOTS_SQL}/world" ]; then
+    echo "Playerbots sql folder not found: ${BOTS_SQL} (set PLAYERBOTS_SQL_PATH)"
+    false
+    return
+  fi
+
   echo "> Trying to apply playerbots sql mods for world db..."
-  for UPDATEFILE in ${CORE_PATH}/src/modules/PlayerBots/sql/world/*.sql; do
+  for UPDATEFILE in "${BOTS_SQL}"/world/*.sql; do
     if [ -e "$UPDATEFILE" ]; then
       local fName=$(basename "$UPDATEFILE")
       if ! execute_sql_file "$WORLD_DB_NAME" "$UPDATEFILE" "  - Applying $fName"; then
@@ -1501,7 +1510,7 @@ function apply_playerbots_db
     fi
   done
   
-  for UPDATEFILE in ${CORE_PATH}/src/modules/PlayerBots/sql/world/${BOT_EXP_PREFIX}/*.sql; do
+  for UPDATEFILE in "${BOTS_SQL}"/world/${BOT_EXP_PREFIX}/*.sql; do
     if [ -e "$UPDATEFILE" ]; then
       local fName=$(basename "$UPDATEFILE")
       if ! execute_sql_file "$WORLD_DB_NAME" "$UPDATEFILE" "  - Applying $fName"; then
@@ -1512,7 +1521,7 @@ function apply_playerbots_db
   done
   
   echo "> Trying to apply playerbots sql mods for characters db..."
-  for UPDATEFILE in ${CORE_PATH}/src/modules/PlayerBots/sql/characters/*.sql; do
+  for UPDATEFILE in "${BOTS_SQL}"/characters/*.sql; do
     if [ -e "$UPDATEFILE" ]; then
       local fName=$(basename "$UPDATEFILE")
       if ! execute_sql_file "$CHAR_DB_NAME" "$UPDATEFILE" "  - Applying $fName"; then
